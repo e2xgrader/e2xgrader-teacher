@@ -173,3 +173,5 @@ export default [
   toolbarWidgetFactoryPlugin,
   authoringCommandsPlugin
 ] as JupyterFrontEndPlugin<any>[];
+
+export * from './icons';

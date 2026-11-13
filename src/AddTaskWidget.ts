@@ -41,7 +41,8 @@ export class AddTaskWidget extends ToolbarDropdownComponent {
     this.defaultNbGraderTaskCommands = [
       {
         commands: this._commandRegistry,
-        id: AddNbGraderTaskCommand.COMMAND_ID,
+        id: 'e2xgrader-teacher-add-freetext-task',
+        commandId: AddNbGraderTaskCommand.COMMAND_ID,
         args: {
           cellType: 'markdown',
           nbGraderCellType: NbgraderCellType.MANUALLY_GRADED_ANSWER
@@ -51,7 +52,8 @@ export class AddTaskWidget extends ToolbarDropdownComponent {
       },
       {
         commands: this._commandRegistry,
-        id: AddNbGraderTaskCommand.COMMAND_ID,
+        id: 'e2xgrader-teacher-add-manually-graded-code-task',
+        commandId: AddNbGraderTaskCommand.COMMAND_ID,
         args: {
           cellType: 'code',
           nbGraderCellType: NbgraderCellType.MANUALLY_GRADED_ANSWER
@@ -61,7 +63,8 @@ export class AddTaskWidget extends ToolbarDropdownComponent {
       },
       {
         commands: this._commandRegistry,
-        id: AddNbGraderTaskCommand.COMMAND_ID,
+        id: 'e2xgrader-teacher-add-automatically-graded-code-task',
+        commandId: AddNbGraderTaskCommand.COMMAND_ID,
         args: {
           cellType: 'code',
           nbGraderCellType: NbgraderCellType.AUTOGRADED_ANSWER
@@ -80,7 +83,8 @@ export class AddTaskWidget extends ToolbarDropdownComponent {
       ...this.defaultNbGraderTaskCommands,
       ...this._cellRegistry.getPlugins().map(plugin => ({
         commands: this._commandRegistry,
-        id: AddPluginTaskCommand.COMMAND_ID,
+        id: `e2xgrader-teacher-add-${plugin.cellType}-task`,
+        commandId: AddPluginTaskCommand.COMMAND_ID,
         args: {
           cellType: plugin.cellType
         },

@@ -2,9 +2,9 @@ import { CommandRegistry } from '@lumino/commands';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { JupyterFrontEnd } from '@jupyterlab/application';
 import {INotebookTracker, Notebook} from '@jupyterlab/notebook';
-import { GradingCellModel } from '@e2xgrader/core';
+import {E2xGraderMetadata, GradingCellModel} from '@e2xgrader/core';
 import {Dialog, showDialog} from "@jupyterlab/apputils";
-import {findTaskCells} from "../cell-toolbar/util";
+import {findTaskCells, findAllTasks} from "../cell-toolbar/util";
 
 export const JUPYTERLAB_DELETE_CELL_COMMAND_ID: string = 'notebook:delete-cell';
 
@@ -67,26 +67,48 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
       });
 
       const deleteWholeTaskButton = Dialog.warnButton({
-        label: this._trans.__('Delete all cells')
+        label: this._trans.__('Delete the whole task')
       });
+
+      const deleteWholeTaskIncludingChildrenButton = Dialog.warnButton({
+        label: this._trans.__('Delete the whole task and its children')
+      });
+
+      const allTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(notebook);
+      const selectedTaskIds: Set<string> = new Set<string>(selectedCells.filter(cell => !!cell.task).map(cell => cell.task!.id));
+      const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = allTasks.filter(task => selectedTaskIds.has(task.parent_id));
 
       return showDialog({
         title: this._trans.__('Deleting Task Cells'),
-        body: this._trans.__('The selected cell is part of a task, that consists of multiple cells. Do you want to extend the deletion to the whole task?', 'At least one of the selected cells is part of a task, that consists of multiple cells. Do you want delete all cells of the task(s)?', selectedCells.length),
+        body: children.length > 0 ? this._trans.__('The selected cell is part of a task, that consists of multiple cells and has child-tasks. Do you want to delete to the whole task and its child-tasks?', 'At least one of the selected cells is part of a task, that consists of multiple cells and has child-tasks. Do you want to delete all cells of the task(s) and their child-tasks?', selectedCells.length)
+            : this._trans.__('The selected cell is part of a task, that consists of multiple cells. Do you want to delete to the whole task?', 'At least one of the selected cells is part of a task, that consists of multiple cells. Do you want to delete all cells of the task(s)?', selectedCells.length),
         buttons: [
             Dialog.cancelButton({
               label: this._trans.__('Cancel')
             }),
             deleteSelectedButton,
-            deleteWholeTaskButton
+            deleteWholeTaskButton,
+            ...(children.length > 0 ? [deleteWholeTaskIncludingChildrenButton] : [])
         ],
         defaultButton: 0
       }).then(async result => {
-        if(result.button === deleteWholeTaskButton) {
-          const selectedTaskIds: string[] = selectedCells
-              .map(cell => cell.task?.id)                                          // get task metadata
-              .filter(taskId => taskId !== undefined)                              // remove cells that don't belong to a task
-              .filter((taskId, index, array) => array.indexOf(taskId) === index);  // remove redundant entries
+        if(result.button === deleteWholeTaskButton || result.button === deleteWholeTaskIncludingChildrenButton) {
+          if(result.button === deleteWholeTaskIncludingChildrenButton){
+            const newTaskIds: string[] = [...selectedTaskIds];
+            while(newTaskIds.length > 0) {
+              const currentTaskId = newTaskIds.shift();
+              allTasks.filter(task => task.parent_id === currentTaskId).forEach(task => {
+                if(selectedTaskIds.has(task.id)) return;
+                selectedTaskIds.add(task.id);
+                newTaskIds.push(task.id);
+              })
+            }
+          } else if(children.length > 0) { // if the tasks have children, that should not be deleted, their parent_id need to be reset
+            children.forEach(childTask => {
+              childTask.parent_id = undefined;
+              findTaskCells(notebook, childTask.id) //todo remove parent_id of each cell and emit propertiesChange Signal
+            });
+          }
 
           selectedTaskIds.forEach(taskId => {
             findTaskCells(notebook, taskId).forEach(cell => notebook.select(cell)); // find all cells that belong to this task and select them
@@ -94,7 +116,7 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
 
           return performDeletion();
 
-        }else if(result.button === deleteSelectedButton){
+        } else if(result.button === deleteSelectedButton){
           return performDeletion();
         }
       });

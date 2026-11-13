@@ -1,7 +1,7 @@
 import {
   E2xGraderCellToolbar,
   E2xGraderCellRegistry,
-  E2xGraderMetadata
+  E2xGraderMetadata, E2XContentFactory
 } from '@e2xgrader/core';
 import { Toolbar, lockIcon, addIcon, editIcon, linkIcon } from '@jupyterlab/ui-components';
 import { showDialog, Dialog } from '@jupyterlab/apputils';
@@ -12,7 +12,7 @@ import { Notebook } from '@jupyterlab/notebook';
 import { TaskLinkModal } from './TaskLinkModal';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { Signal } from '@lumino/signaling';
-import {findTaskGradingCells, findAllTasks} from "./util";
+import {findAllTasks, findTaskGradingCells} from "./util";
 import {Message} from "@lumino/messaging";
 import {showTaskPropertiesDialog} from "../task-properties/taskPropertiesDialog";
 
@@ -23,8 +23,7 @@ export const SAVE_TASK_BUTTON_CLASS = 'e2xgrader-save-task-button';
 export const LINK_TASK_BUTTON_CLASS = 'e2xgrader-link-task-button';
 export const DISMISS_LINK_TASK_BUTTON_CLASS =
   'e2xgrader-dismiss-link-task-button';
-
-const AVAILABLE_TASK_COLOR_COUNT: number = 8;
+const PARENT_TASK_RESOLUTION_LIMIT = 16;
 
 export class TeacherCellToolbar extends E2xGraderCellToolbar.CellToolbar {
   constructor(
@@ -174,10 +173,13 @@ export namespace TeacherCellToolbar {
   export class CellTaskLink extends TeacherCellToolbarElement {
     private linkId;
     static currentLinkId = 0;
+    private parentTaskIds: string[] = [];
+
     constructor(
       teacherToolbar: TeacherCellToolbar,
       trans: TranslationBundle,
-      cellMetaDataChange: Signal<any, string>
+      cellMetaDataChange: Signal<any, string>,
+      private taskPropertiesChange: Signal<E2XContentFactory, string>
     ) {
       super(teacherToolbar, trans);
       this.linkId = CellTaskLink.currentLinkId++;
@@ -188,6 +190,11 @@ export namespace TeacherCellToolbar {
         console.log(this.linkId, 'metadataChange received', cellUuid);
         this.update();
         this.parent?.update();
+      });
+
+      taskPropertiesChange.connect((sender: any, taskId: string) => {
+        if(!this.parentTaskIds.includes(taskId) && this.gradingCellModel?.task?.id !== taskId) return;
+        this.update();
       });
     }
 
@@ -230,6 +237,7 @@ export namespace TeacherCellToolbar {
 
     private updateTask(updatedTask: E2xGraderMetadata.IE2xGraderTaskMetadata): void {
       findTaskGradingCells(this.getNotebook(), updatedTask.id).forEach(cell => cell.task = updatedTask);
+      this.taskPropertiesChange.emit(updatedTask.id);
       this.update();
     }
 
@@ -255,6 +263,18 @@ export namespace TeacherCellToolbar {
       });
     }
 
+    private buildParentTaskList(currentTask: E2xGraderMetadata.IE2xGraderTaskMetadata): E2xGraderMetadata.IE2xGraderTaskMetadata[]{
+      if(!currentTask.parent_id) return [];
+      const tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(this.getNotebook());
+      const parentTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = [];
+      do {
+        const parent = tasks.find(task => task.id === (parentTasks[0]?.parent_id ?? currentTask.parent_id));
+        if(!parent) break; console.warn('failed to resolve parent task');
+        parentTasks.unshift(parent);
+      } while (parentTasks[0].parent_id && parentTasks.length < PARENT_TASK_RESOLUTION_LIMIT);
+      return parentTasks;
+    }
+
     renderElement(): React.JSX.Element {
       const linkTaskPlaceholder: string = this.trans.__('[no task]');
       const editTaskButtonTitle: string = this.trans.__('edit task properties');
@@ -262,12 +282,18 @@ export namespace TeacherCellToolbar {
       const linkTaskButtonTitle: string = this.trans.__('link existing task');
       const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = this.gradingCellModel?.task;
 
-      const taskColorClass = taskMetadata?.id ? ' colored task-color-' + ((findAllTasks(this.getNotebook()).findIndex(task => task.id === taskMetadata.id) % AVAILABLE_TASK_COLOR_COUNT) + 1) : '';
+      const taskTextColorClass = (taskMetadata?.is_light_color ?? true) ? '' : ' text-light';
+      const taskColoredClass = taskMetadata ? ' colored' : '';
+      const parents: E2xGraderMetadata.IE2xGraderTaskMetadata[] = taskMetadata ? this.buildParentTaskList(taskMetadata) : [];
+      this.parentTaskIds = parents.map(task => task.id);
 
       return (
-        <div className={'e2xgrader-TaskLink' + taskColorClass }>
+        <div className={'e2xgrader-TaskLink' + taskColoredClass + taskTextColorClass } style={{backgroundColor: taskMetadata?.color}}>
           { taskMetadata?.id ?
               <React.Fragment>
+                { parents.map(parentTask =>
+                    <div className={'e2xgrader-parent-task-name' + (parentTask.is_light_color ? '' : ' text-light')} key={parentTask.id} style={{backgroundColor: parentTask.color}} >{parentTask.name}</div>
+                )}
                 <div className={'e2xgrader-task-name'} >{taskMetadata?.name}</div>
                 <div className={'e2xgrader-task-link-button'} onClick={() => this.showEditDialog()} title={editTaskButtonTitle}>
                   <editIcon.react className="e2xgrader-EditIcon" />
@@ -303,7 +329,8 @@ export namespace TeacherCellToolbar {
   export function createTeacherCellToolbar(
     registry: E2xGraderCellRegistry.IE2xGraderCellRegistry | undefined,
     trans: TranslationBundle,
-    cellMetaDataChange: Signal<any, string>
+    cellMetaDataChange: Signal<any, string>,
+    taskPropertiesChange: Signal<E2XContentFactory, string>
   ): TeacherCellToolbar {
     const toolbar = new TeacherCellToolbar(
       {},
@@ -315,7 +342,7 @@ export namespace TeacherCellToolbar {
     toolbar.addItem('label', new CellLabel(toolbar));
     toolbar.addItem(
       'task-link',
-      new CellTaskLink(toolbar, trans, cellMetaDataChange)
+      new CellTaskLink(toolbar, trans, cellMetaDataChange, taskPropertiesChange)
     );
     toolbar.addItem('points', new CellPointsInput(toolbar, trans));
     return toolbar;

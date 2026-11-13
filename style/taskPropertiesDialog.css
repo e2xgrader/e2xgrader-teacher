@@ -11,6 +11,43 @@
     gap: 0.5rem;
     overflow: visible;
 
+    .e2x-task-properties-color-input {
+      input[type='text'] {
+        color: var(--jp-ui-font-color1);
+
+        &.text-light {
+          color: var(--jp-ui-inverse-font-color1);
+        }
+      }
+
+      button {
+        & > div {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          svg path {
+            fill: var(--jp-ui-font-color1);
+          }
+        }
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+
+      *:not(:first-child) {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+
+      *:not(:last-child) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+    }
+
     input,
     select {
       box-sizing: border-box;

@@ -61,10 +61,10 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
     }
 
     const addTask: (
-      taskName?: string,
+      task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
       points?: number
     ) => Promise<void> = async (
-      taskName: string = "",
+      task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
       points: number = 0
     ) => {
       const cellType: jupyterCellTypes =
@@ -77,8 +77,7 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
       ).nbGraderCellType;
       const newCellIndex: number = notebook.activeCellIndex + 1;
 
-      const taskMetadata = E2xGraderMetadata.getNewTaskMetadata();
-      taskMetadata.name = taskName;
+      const taskMetadata = E2xGraderMetadata.getNewTaskMetadata(task);
 
       let source: string;
       switch (cellType) {
@@ -128,7 +127,7 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
       return showTaskPropertiesDialog(notebook, this._trans, undefined, true).then(
         (result: Dialog.IResult<{ task: E2xGraderMetadata.IE2xGraderTaskMetadata; points?: number }>) => {
           if (result.button.accept) {
-            return addTask(result.value!.task.name, result.value!.points);
+            return addTask(result.value!.task, result.value!.points);
           }
         }
       );
