@@ -4,9 +4,7 @@ import {
   NbgraderCellType,
   ToolbarDropdownComponent
 } from '@e2xgrader/core';
-import {
-  LabIcon
-} from '@jupyterlab/ui-components';
+import { LabIcon } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { AddNbGraderTaskCommand } from './commands/addNbGraderTaskCommand';
 import { AddPluginTaskCommand } from './commands/addPluginTaskCommand';
@@ -16,7 +14,10 @@ const TOOLBAR_ADD_TASK_CLASS: string =
 
 export class AddTaskWidget extends ToolbarDropdownComponent {
   private readonly _pr: ToolbarDropdownComponent.IProps;
-  private readonly defaultNbGraderTaskCommands: (ToolbarDropdownComponent.IDropdownCommandProps | ToolbarDropdownComponent.IDropdownSpacerProps)[];
+  private readonly defaultNbGraderTaskCommands: (
+    | ToolbarDropdownComponent.IDropdownCommandProps
+    | ToolbarDropdownComponent.IDropdownSpacerProps
+  )[];
 
   constructor(
     private _trans: TranslationBundle,
@@ -89,7 +90,7 @@ export class AddTaskWidget extends ToolbarDropdownComponent {
           cellType: plugin.cellType
         },
         label: this._trans.__('%1 Task', plugin.label),
-        type: 'command' as 'command'
+        type: 'command' as const
       }))
     ];
     this.update();

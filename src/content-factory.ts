@@ -1,4 +1,4 @@
-import {E2XContentFactory, E2xGraderCellRegistry} from '@e2xgrader/core';
+import { E2XContentFactory, E2xGraderCellRegistry } from '@e2xgrader/core';
 import { Cell, ICellHeader } from '@jupyterlab/cells';
 import { TeacherCellToolbar } from './cell-toolbar/toolbar';
 import { TranslationBundle } from '@jupyterlab/translation';

@@ -1,19 +1,19 @@
-import React, {useRef, useState} from 'react';
-import {TaskColorService} from "../../TaskColorService";
-import {LabIcon} from "@jupyterlab/ui-components";
+import React, { useRef, useState } from 'react';
+import { TaskColorService } from '../../TaskColorService';
+import { LabIcon } from '@jupyterlab/ui-components';
 
 export default function TaskColorInput({
-    initialColor,
-    onChange,
-    onError,
-    onTouched,
-    className
-  }: {
-    initialColor: string;
-    onChange: (val: string) => any;
-    onError: (errors: string[]) => any;
-    onTouched?: () => any;
-    className?: string
+  initialColor,
+  onChange,
+  onError,
+  onTouched,
+  className
+}: {
+  initialColor: string;
+  onChange: (val: string) => any;
+  onError: (errors: string[]) => any;
+  onTouched?: () => any;
+  className?: string;
 }): React.JSX.Element {
   const [color, setColor] = useState(initialColor);
   const [errors, setErrors] = useState<string[]>([]);
@@ -57,14 +57,18 @@ export default function TaskColorInput({
     }
   }
 
-  function pickRandomColor(){
-      updateColor(taskColorService.getNextColor());
+  function pickRandomColor() {
+    updateColor(taskColorService.getNextColor());
   }
 
   function getInputClassNames(): string {
     const classNames: string[] = [];
-    if(isTouched && !isValid()) classNames.push('invalid');
-    if(!TaskColorService.isLightContrast(color)) classNames.push('text-light');
+    if (isTouched && !isValid()) {
+      classNames.push('invalid');
+    }
+    if (!TaskColorService.isLightContrast(color)) {
+      classNames.push('text-light');
+    }
     return classNames.join(' ');
   }
 
@@ -77,10 +81,28 @@ export default function TaskColorInput({
     handleValidation(color);
   }
 
-  return (<div className={className + ' input-group'}>
-    <input type={"text"} value={color} onChange={e => updateColor(e.target.value)} className={getInputClassNames()} style={{backgroundColor: isValid() ? color : undefined}}/>
-    <input type={"color"}  hidden={true} value={color} onChange={e => updateColor(e.target.value)} ref={colorInputRef} />
-    <button className={'jp-mod-styled'} onClick={() => handlePickClick()}><LabIcon.resolveReact icon={'e2xgrader-teacher:dropper'} /></button>
-    <button className={'jp-mod-styled'} onClick={() => pickRandomColor()}><LabIcon.resolveReact icon={'ui-components:refresh'} /></button>
-  </div>);
+  return (
+    <div className={className + ' input-group'}>
+      <input
+        type={'text'}
+        value={color}
+        onChange={e => updateColor(e.target.value)}
+        className={getInputClassNames()}
+        style={{ backgroundColor: isValid() ? color : undefined }}
+      />
+      <input
+        type={'color'}
+        hidden={true}
+        value={color}
+        onChange={e => updateColor(e.target.value)}
+        ref={colorInputRef}
+      />
+      <button className={'jp-mod-styled'} onClick={() => handlePickClick()}>
+        <LabIcon.resolveReact icon={'e2xgrader-teacher:dropper'} />
+      </button>
+      <button className={'jp-mod-styled'} onClick={() => pickRandomColor()}>
+        <LabIcon.resolveReact icon={'ui-components:refresh'} />
+      </button>
+    </div>
+  );
 }

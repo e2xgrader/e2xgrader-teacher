@@ -1,4 +1,4 @@
-import {E2xGraderMetadata} from '@e2xgrader/core';
+import { E2xGraderMetadata } from '@e2xgrader/core';
 import React, { useState } from 'react';
 
 export const TASK_LINK_SELECTOR_CLASS = 'e2xgrader-task-link-selector';
@@ -25,9 +25,13 @@ export default function TaskLinkSelector({
       value={linkedTaskId}
       onChange={e => handleChange(e.target.value)}
     >
-      <option value={undefined} key={undefined}>-</option>
+      <option value={undefined} key={undefined}>
+        -
+      </option>
       {tasks.map(task => (
-        <option value={task.id} key={task.id}>{task.name}</option>
+        <option value={task.id} key={task.id}>
+          {task.name}
+        </option>
       ))}
     </select>
   );

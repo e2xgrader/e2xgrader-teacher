@@ -1,6 +1,7 @@
 import { CommandRegistry } from '@lumino/commands';
 import {
-  CellPresets, E2xGraderMetadata,
+  CellPresets,
+  E2xGraderMetadata,
   IE2xCellMetadata,
   NbGraderAutograding,
   NbgraderCellType,
@@ -54,8 +55,7 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
   isVisible = (args: any): boolean => this.isEnabled(args);
 
   execute = async (args: any): Promise<void> => {
-    const notebook: Notebook | undefined =
-      this._tracker.currentWidget?.content;
+    const notebook: Notebook | undefined = this._tracker.currentWidget?.content;
     if (!notebook || this.isInvalidArgs(args)) {
       return;
     }
@@ -114,7 +114,9 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
       });
       notebook.activeCellIndex = newCellIndex;
       if (nbGraderCellType === NbgraderCellType.AUTOGRADED_ANSWER) {
-        await this._app.commands.execute(AddAutograderTestCommand.COMMAND_ID, {points: points});
+        await this._app.commands.execute(AddAutograderTestCommand.COMMAND_ID, {
+          points: points
+        });
       }
       notebook.activeCellIndex = newCellIndex;
       await this._app.commands.execute(AddTaskDescriptionCommand.COMMAND_ID);
@@ -124,8 +126,18 @@ export class AddNbGraderTaskCommand implements CommandRegistry.ICommandOptions {
     if (
       this._settings.get('show_add_task_properties_dialog').composite as boolean
     ) {
-      return showTaskPropertiesDialog(notebook, this._trans, undefined, true).then(
-        (result: Dialog.IResult<{ task: E2xGraderMetadata.IE2xGraderTaskMetadata; points?: number }>) => {
+      return showTaskPropertiesDialog(
+        notebook,
+        this._trans,
+        undefined,
+        true
+      ).then(
+        (
+          result: Dialog.IResult<{
+            task: E2xGraderMetadata.IE2xGraderTaskMetadata;
+            points?: number;
+          }>
+        ) => {
           if (result.button.accept) {
             return addTask(result.value!.task, result.value!.points);
           }

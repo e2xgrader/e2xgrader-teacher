@@ -39,7 +39,10 @@ export class AddAutograderTestCommand
     }
     const newCellIndex: number = notebook.activeCellIndex + 1;
     notebook.model?.sharedModel.insertCell(newCellIndex, {
-      ...CellPresets.getAutograderTestPreset(currentGradingCell?.task, (args as AddAutograderTestCommand.IArgs).points),
+      ...CellPresets.getAutograderTestPreset(
+        currentGradingCell?.task,
+        (args as AddAutograderTestCommand.IArgs).points
+      ),
       source:
         NbGraderAutograding.TEST_START_DELIMITER +
         '\n' +
@@ -59,6 +62,6 @@ export class AddAutograderTestCommand
 export namespace AddAutograderTestCommand {
   export const COMMAND_ID: string = 'teacher:add-autograder-test';
   export interface IArgs {
-    points?: number
+    points?: number;
   }
 }

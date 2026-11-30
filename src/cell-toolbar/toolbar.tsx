@@ -1,9 +1,16 @@
 import {
   E2xGraderCellToolbar,
   E2xGraderCellRegistry,
-  E2xGraderMetadata, E2XContentFactory
+  E2xGraderMetadata,
+  E2XContentFactory
 } from '@e2xgrader/core';
-import { Toolbar, lockIcon, addIcon, editIcon, linkIcon } from '@jupyterlab/ui-components';
+import {
+  Toolbar,
+  lockIcon,
+  addIcon,
+  editIcon,
+  linkIcon
+} from '@jupyterlab/ui-components';
 import { showDialog, Dialog } from '@jupyterlab/apputils';
 import CellTypeSelector from '../task-properties/control-widgets/CellTypeSelector';
 import React from 'react';
@@ -12,9 +19,9 @@ import { Notebook } from '@jupyterlab/notebook';
 import { TaskLinkModal } from './TaskLinkModal';
 import { TranslationBundle } from '@jupyterlab/translation';
 import { Signal } from '@lumino/signaling';
-import {findAllTasks, findTaskGradingCells} from "./util";
-import {Message} from "@lumino/messaging";
-import {showTaskPropertiesDialog} from "../task-properties/taskPropertiesDialog";
+import { findAllTasks, findTaskGradingCells } from './util';
+import { Message } from '@lumino/messaging';
+import { showTaskPropertiesDialog } from '../task-properties/taskPropertiesDialog';
 
 export const SOLUTION_CELL_CLASS = 'e2xgrader-SolutionCell';
 export const READ_ONLY_CELL_CLASS = 'e2xgrader-ReadOnlyCell';
@@ -95,9 +102,7 @@ export namespace TeacherCellToolbar {
   }
 
   export class TypeSelector extends E2xGraderCellToolbar.ToolbarElement {
-    constructor(
-      toolbar: TeacherCellToolbar
-    ) {
+    constructor(toolbar: TeacherCellToolbar) {
       super(toolbar);
     }
 
@@ -193,12 +198,19 @@ export namespace TeacherCellToolbar {
       });
 
       taskPropertiesChange.connect((sender: any, taskId: string) => {
-        if(!this.parentTaskIds.includes(taskId) && this.gradingCellModel?.task?.id !== taskId) return;
+        if (
+          !this.parentTaskIds.includes(taskId) &&
+          this.gradingCellModel?.task?.id !== taskId
+        ) {
+          return;
+        }
         this.update();
       });
     }
 
-    setLinkedTask(newTask: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined): void {
+    setLinkedTask(
+      newTask: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined
+    ): void {
       if (!this.gradingCellModel) {
         return;
       }
@@ -210,14 +222,13 @@ export namespace TeacherCellToolbar {
       const notebook = this.getNotebook();
       const gradingCell = this.gradingCellModel;
 
-      if(!notebook || !gradingCell) return;
+      if (!notebook || !gradingCell) {
+        return;
+      }
 
       showDialog({
         title: this.trans.__('Task Link'),
-        body: new TaskLinkModal(
-          notebook,
-          gradingCell
-        ),
+        body: new TaskLinkModal(notebook, gradingCell),
         buttons: [
           Dialog.cancelButton({
             label: this.trans.__('Dismiss'),
@@ -235,14 +246,20 @@ export namespace TeacherCellToolbar {
       });
     }
 
-    private updateTask(updatedTask: E2xGraderMetadata.IE2xGraderTaskMetadata): void {
-      findTaskGradingCells(this.getNotebook(), updatedTask.id).forEach(cell => cell.task = updatedTask);
+    private updateTask(
+      updatedTask: E2xGraderMetadata.IE2xGraderTaskMetadata
+    ): void {
+      findTaskGradingCells(this.getNotebook(), updatedTask.id).forEach(
+        cell => (cell.task = updatedTask)
+      );
       this.taskPropertiesChange.emit(updatedTask.id);
       this.update();
     }
 
     private showCreateDialog(): void {
-      if(!this.gradingCellModel || this.gradingCellModel.task) return; // do not create a new task if either the gradingCellModel is not available or the cell already belongs to a task
+      if (!this.gradingCellModel || this.gradingCellModel.task) {
+        return;
+      } // do not create a new task if either the gradingCellModel is not available or the cell already belongs to a task
 
       showTaskPropertiesDialog(this.getNotebook(), this.trans).then(result => {
         if (result?.button.accept) {
@@ -254,24 +271,45 @@ export namespace TeacherCellToolbar {
     private showEditDialog(): void {
       const gradingCell = this.gradingCellModel;
 
-      if(!gradingCell || !gradingCell.task) return;
+      if (!gradingCell || !gradingCell.task) {
+        return;
+      }
 
-      showTaskPropertiesDialog(this.getNotebook(), this.trans, gradingCell.task).then(result => {
+      showTaskPropertiesDialog(
+        this.getNotebook(),
+        this.trans,
+        gradingCell.task
+      ).then(result => {
         if (result?.button.accept) {
           this.updateTask(result.value!.task);
         }
       });
     }
 
-    private buildParentTaskList(currentTask: E2xGraderMetadata.IE2xGraderTaskMetadata): E2xGraderMetadata.IE2xGraderTaskMetadata[]{
-      if(!currentTask.parent_id) return [];
-      const tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(this.getNotebook());
+    private buildParentTaskList(
+      currentTask: E2xGraderMetadata.IE2xGraderTaskMetadata
+    ): E2xGraderMetadata.IE2xGraderTaskMetadata[] {
+      if (!currentTask.parent_id) {
+        return [];
+      }
+      const tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(
+        this.getNotebook()
+      );
       const parentTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = [];
       do {
-        const parent = tasks.find(task => task.id === (parentTasks[0]?.parent_id ?? currentTask.parent_id));
-        if(!parent) break; console.warn('failed to resolve parent task');
+        const parent = tasks.find(
+          task =>
+            task.id === (parentTasks[0]?.parent_id ?? currentTask.parent_id)
+        );
+        if (!parent) {
+          break;
+        }
+        console.warn('failed to resolve parent task');
         parentTasks.unshift(parent);
-      } while (parentTasks[0].parent_id && parentTasks.length < PARENT_TASK_RESOLUTION_LIMIT);
+      } while (
+        parentTasks[0].parent_id &&
+        parentTasks.length < PARENT_TASK_RESOLUTION_LIMIT
+      );
       return parentTasks;
     }
 
@@ -280,32 +318,66 @@ export namespace TeacherCellToolbar {
       const editTaskButtonTitle: string = this.trans.__('edit task properties');
       const createTaskButtonTitle: string = this.trans.__('create new task');
       const linkTaskButtonTitle: string = this.trans.__('link existing task');
-      const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = this.gradingCellModel?.task;
+      const taskMetadata: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined =
+        this.gradingCellModel?.task;
 
-      const taskTextColorClass = (taskMetadata?.is_light_color ?? true) ? '' : ' text-light';
+      const taskTextColorClass =
+        (taskMetadata?.is_light_color ?? true) ? '' : ' text-light';
       const taskColoredClass = taskMetadata ? ' colored' : '';
-      const parents: E2xGraderMetadata.IE2xGraderTaskMetadata[] = taskMetadata ? this.buildParentTaskList(taskMetadata) : [];
+      const parents: E2xGraderMetadata.IE2xGraderTaskMetadata[] = taskMetadata
+        ? this.buildParentTaskList(taskMetadata)
+        : [];
       this.parentTaskIds = parents.map(task => task.id);
 
       return (
-        <div className={'e2xgrader-TaskLink' + taskColoredClass + taskTextColorClass } style={{backgroundColor: taskMetadata?.color}}>
-          { taskMetadata?.id ?
-              <React.Fragment>
-                { parents.map(parentTask =>
-                    <div className={'e2xgrader-parent-task-name' + (parentTask.is_light_color ? '' : ' text-light')} key={parentTask.id} style={{backgroundColor: parentTask.color}} >{parentTask.name}</div>
-                )}
-                <div className={'e2xgrader-task-name'} >{taskMetadata?.name}</div>
-                <div className={'e2xgrader-task-link-button'} onClick={() => this.showEditDialog()} title={editTaskButtonTitle}>
-                  <editIcon.react className="e2xgrader-EditIcon" />
+        <div
+          className={
+            'e2xgrader-TaskLink' + taskColoredClass + taskTextColorClass
+          }
+          style={{ backgroundColor: taskMetadata?.color }}
+        >
+          {taskMetadata?.id ? (
+            <React.Fragment>
+              {parents.map(parentTask => (
+                <div
+                  className={
+                    'e2xgrader-parent-task-name' +
+                    (parentTask.is_light_color ? '' : ' text-light')
+                  }
+                  key={parentTask.id}
+                  style={{ backgroundColor: parentTask.color }}
+                >
+                  {parentTask.name}
                 </div>
-              </React.Fragment> :
-              <React.Fragment>
-                <div className={'e2xgrader-task-name-placeholder'}>{linkTaskPlaceholder}</div>
-                <div className={'e2xgrader-task-link-button'} onClick={() => this.showCreateDialog()} title={createTaskButtonTitle}>
-                  <addIcon.react className="e2xgrader-AddIcon" />
-                </div>
-              </React.Fragment> }
-          <div className={'e2xgrader-task-link-button'} onClick={() => this.showSelectionDialog()} title={linkTaskButtonTitle}>
+              ))}
+              <div className={'e2xgrader-task-name'}>{taskMetadata?.name}</div>
+              <div
+                className={'e2xgrader-task-link-button'}
+                onClick={() => this.showEditDialog()}
+                title={editTaskButtonTitle}
+              >
+                <editIcon.react className="e2xgrader-EditIcon" />
+              </div>
+            </React.Fragment>
+          ) : (
+            <React.Fragment>
+              <div className={'e2xgrader-task-name-placeholder'}>
+                {linkTaskPlaceholder}
+              </div>
+              <div
+                className={'e2xgrader-task-link-button'}
+                onClick={() => this.showCreateDialog()}
+                title={createTaskButtonTitle}
+              >
+                <addIcon.react className="e2xgrader-AddIcon" />
+              </div>
+            </React.Fragment>
+          )}
+          <div
+            className={'e2xgrader-task-link-button'}
+            onClick={() => this.showSelectionDialog()}
+            title={linkTaskButtonTitle}
+          >
             <linkIcon.react className="e2xgrader-LinkIcon" />
           </div>
         </div>

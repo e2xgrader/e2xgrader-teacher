@@ -1,5 +1,5 @@
 import { TranslationBundle } from '@jupyterlab/translation';
-import {E2xGraderCellRegistry, E2xGraderMetadata} from '@e2xgrader/core';
+import { E2xGraderCellRegistry, E2xGraderMetadata } from '@e2xgrader/core';
 import { CommandRegistry } from '@lumino/commands';
 import { INotebookTracker, Notebook } from '@jupyterlab/notebook';
 import { showTaskPropertiesDialog } from '../task-properties/taskPropertiesDialog';
@@ -41,8 +41,7 @@ export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
   isVisible = (args: any): boolean => this.isEnabled(args);
 
   execute = async (args: any): Promise<void> => {
-    const notebook: Notebook | undefined =
-        this._tracker.currentWidget?.content;
+    const notebook: Notebook | undefined = this._tracker.currentWidget?.content;
     if (!notebook || this.isInvalidArgs(args)) {
       return;
     }
@@ -72,8 +71,18 @@ export class AddPluginTaskCommand implements CommandRegistry.ICommandOptions {
     if (
       this._settings.get('show_add_task_properties_dialog').composite as boolean
     ) {
-      return showTaskPropertiesDialog(notebook, this._trans, undefined, true).then(
-        (result: Dialog.IResult<{ task: E2xGraderMetadata.IE2xGraderTaskMetadata; points?: number }>) => {
+      return showTaskPropertiesDialog(
+        notebook,
+        this._trans,
+        undefined,
+        true
+      ).then(
+        (
+          result: Dialog.IResult<{
+            task: E2xGraderMetadata.IE2xGraderTaskMetadata;
+            points?: number;
+          }>
+        ) => {
           if (result.button.accept) {
             return addTask(result.value!.task, result.value!.points);
           }

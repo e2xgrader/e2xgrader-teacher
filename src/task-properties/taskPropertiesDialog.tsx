@@ -8,12 +8,12 @@ import TaskNameInput, {
 } from './control-widgets/TaskNameInput';
 import PointsInput from './control-widgets/PointsInput';
 import { FormDialog, showFormDialog } from '../FormDialog';
-import TaskLinkSelector from "./control-widgets/TaskLinkSelector";
-import {E2xGraderMetadata} from "@e2xgrader/core";
-import {findAllTasks} from "../cell-toolbar/util";
-import {Notebook} from "@jupyterlab/notebook";
-import TaskColorInput from "./control-widgets/TaskColorInput";
-import {TaskColorService} from "../TaskColorService";
+import TaskLinkSelector from './control-widgets/TaskLinkSelector';
+import { E2xGraderMetadata } from '@e2xgrader/core';
+import { findAllTasks } from '../cell-toolbar/util';
+import { Notebook } from '@jupyterlab/notebook';
+import TaskColorInput from './control-widgets/TaskColorInput';
+import { TaskColorService } from '../TaskColorService';
 
 export const TASK_PROPERTIES_DIALOG_CLASS = 'e2x-task-properties-dialog';
 export const INPUT_VALIDATION_ERROR_SPAN_CLASS = 'e2x-input-validation-error';
@@ -24,8 +24,18 @@ export async function showTaskPropertiesDialog(
   trans: TranslationBundle,
   existingTask?: E2xGraderMetadata.IE2xGraderTaskMetadata,
   includePoints: boolean = false
-): Promise<Dialog.IResult<{ task: E2xGraderMetadata.IE2xGraderTaskMetadata; points?: number }>> {
-  const body = new TaskPropertiesDialogBody(notebook, trans, existingTask, includePoints);
+): Promise<
+  Dialog.IResult<{
+    task: E2xGraderMetadata.IE2xGraderTaskMetadata;
+    points?: number;
+  }>
+> {
+  const body = new TaskPropertiesDialogBody(
+    notebook,
+    trans,
+    existingTask,
+    includePoints
+  );
   return showFormDialog({
     title: trans.__('Task Properties'),
     body: body,
@@ -58,7 +68,12 @@ class TaskPropertiesDialogBody extends ReactWidget {
   private _isColorTouched: boolean = false;
   private _isParentTaskTouched: boolean = false;
 
-  constructor(private _notebook: Notebook, private _trans: TranslationBundle, task?: E2xGraderMetadata.IE2xGraderTaskMetadata, private _includePoints: boolean = false) {
+  constructor(
+    private _notebook: Notebook,
+    private _trans: TranslationBundle,
+    task?: E2xGraderMetadata.IE2xGraderTaskMetadata,
+    private _includePoints: boolean = false
+  ) {
     super();
     this._task = task ?? E2xGraderMetadata.getNewTaskMetadata();
   }
@@ -107,11 +122,11 @@ class TaskPropertiesDialogBody extends ReactWidget {
 
   handleColorErrors(errors: string[]): void {
     if (errors.includes('required')) {
-      this._colorErrorMessage = this._trans.__(
-        'A task color must be set!'
-      );
+      this._colorErrorMessage = this._trans.__('A task color must be set!');
     } else if (errors.includes('format')) {
-      this._colorErrorMessage = this._trans.__('The color must pe provided in a 6-digit hexadecimal format with leading hash.');
+      this._colorErrorMessage = this._trans.__(
+        'The color must pe provided in a 6-digit hexadecimal format with leading hash.'
+      );
     } else {
       this._colorErrorMessage = undefined;
     }
@@ -132,28 +147,40 @@ class TaskPropertiesDialogBody extends ReactWidget {
     this.handleColorTouched();
     this.handleParentTaskTouched();
     this.update();
-    return !this._taskNameErrorMessage && !this._pointsErrorMessage && !this._colorErrorMessage && !this._parentTaskErrorMessage;
+    return (
+      !this._taskNameErrorMessage &&
+      !this._pointsErrorMessage &&
+      !this._colorErrorMessage &&
+      !this._parentTaskErrorMessage
+    );
   }
 
-  private setParentTask(parentTask?: E2xGraderMetadata.IE2xGraderTaskMetadata): void{
+  private setParentTask(
+    parentTask?: E2xGraderMetadata.IE2xGraderTaskMetadata
+  ): void {
     this.handleParentTaskTouched();
 
-    const setParent = (taskId: string|undefined) => {
+    const setParent = (taskId: string | undefined) => {
       this._task.parent_id = taskId;
       this._parentTaskErrorMessage = '';
       this.update();
-    }
+    };
 
-    if(!parentTask) {
+    if (!parentTask) {
       setParent(undefined);
       return;
     }
-    let cTask: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = parentTask;
-    const tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(this._notebook);
-    while(cTask?.parent_id) {
+    let cTask: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined =
+      parentTask;
+    const tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(
+      this._notebook
+    );
+    while (cTask?.parent_id) {
       cTask = tasks.find(task => task.id === cTask!.parent_id);
-      if(cTask!.id === this._task.id) {
-        this._parentTaskErrorMessage = this._trans.__('This parent task cannot be selected because it creates a cyclic redundancy!');
+      if (cTask!.id === this._task.id) {
+        this._parentTaskErrorMessage = this._trans.__(
+          'This parent task cannot be selected because it creates a cyclic redundancy!'
+        );
         this.update();
         return;
       }
@@ -167,17 +194,28 @@ class TaskPropertiesDialogBody extends ReactWidget {
     const taskColorInputLabel: string = this._trans.__('Task Color');
     const parentTaskInputLabel: string = this._trans.__('Parent Task');
 
-    const otherTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(this._notebook).filter(task => task.id !== this._task.id);
-    const initialParentTask: E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = otherTasks.find(task => task.id === this._task.parent_id);
+    const otherTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(
+      this._notebook
+    ).filter(task => task.id !== this._task.id);
+    const initialParentTask:
+      E2xGraderMetadata.IE2xGraderTaskMetadata | undefined = otherTasks.find(
+      task => task.id === this._task.parent_id
+    );
     const otherTaskNames: string[] = otherTasks.map(task => task.name);
     const initialPoints: number = this._points ?? 0;
-    if(!this._task.color || this._task.color === '') this._task.color = TaskColorService.getInstance().getNextColor();
+    if (!this._task.color || this._task.color === '') {
+      this._task.color = TaskColorService.getInstance().getNextColor();
+    }
 
     return (
       <div className={TASK_PROPERTIES_DIALOG_CLASS + ' e2x-controls'}>
         <div className={'form-group'}>
           <label>{parentTaskInputLabel}</label>
-          <TaskLinkSelector initiallyLinkedTask={initialParentTask} onChange={e => this.setParentTask(e)} tasks={otherTasks}/>
+          <TaskLinkSelector
+            initiallyLinkedTask={initialParentTask}
+            onChange={e => this.setParentTask(e)}
+            tasks={otherTasks}
+          />
           <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
             {this._isParentTaskTouched ? this._parentTaskErrorMessage : ''}
           </span>
@@ -197,31 +235,33 @@ class TaskPropertiesDialogBody extends ReactWidget {
             {this._isTaskNameTouched ? this._taskNameErrorMessage : ''}
           </span>
         </div>
-        { this._includePoints ? (<div className={'form-group'}>
-          <label>{pointsInputLabel} *</label>
-          <PointsInput
-            initialPoints={initialPoints}
-            onChange={e => {
-              this._points = e;
-            }}
-            onError={e => this.handlePointsErrors(e)}
-            onTouched={() => this.handlePointsTouched()}
-          />
-          <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
-            {this._isPointsTouched ? this._pointsErrorMessage : ''}
-          </span>
-        </div> ): null}
+        {this._includePoints ? (
+          <div className={'form-group'}>
+            <label>{pointsInputLabel} *</label>
+            <PointsInput
+              initialPoints={initialPoints}
+              onChange={e => {
+                this._points = e;
+              }}
+              onError={e => this.handlePointsErrors(e)}
+              onTouched={() => this.handlePointsTouched()}
+            />
+            <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
+              {this._isPointsTouched ? this._pointsErrorMessage : ''}
+            </span>
+          </div>
+        ) : null}
         <div className={'form-group'}>
           <label>{taskColorInputLabel} *</label>
           <TaskColorInput
-              initialColor={this._task.color}
-              className={COLOR_INPUT_CLASS}
-              onChange={e => {
-                this._task.color = e;
-                this._task.is_light_color = TaskColorService.isLightContrast(e);
-              }}
-              onError={e => this.handleColorErrors(e)}
-              onTouched={() => this.handleColorTouched()}
+            initialColor={this._task.color}
+            className={COLOR_INPUT_CLASS}
+            onChange={e => {
+              this._task.color = e;
+              this._task.is_light_color = TaskColorService.isLightContrast(e);
+            }}
+            onError={e => this.handleColorErrors(e)}
+            onTouched={() => this.handleColorTouched()}
           />
           <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
             {this._isColorTouched ? this._colorErrorMessage : ''}
@@ -231,7 +271,10 @@ class TaskPropertiesDialogBody extends ReactWidget {
     );
   }
 
-  getValue(): { task: E2xGraderMetadata.IE2xGraderTaskMetadata; points?: number } {
+  getValue(): {
+    task: E2xGraderMetadata.IE2xGraderTaskMetadata;
+    points?: number;
+  } {
     return { task: this._task, points: this._points };
   }
 }
