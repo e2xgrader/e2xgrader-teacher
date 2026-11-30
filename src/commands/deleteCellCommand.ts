@@ -4,7 +4,7 @@ import { JupyterFrontEnd } from '@jupyterlab/application';
 import {INotebookTracker, Notebook} from '@jupyterlab/notebook';
 import {E2xGraderMetadata, GradingCellModel} from '@e2xgrader/core';
 import {Dialog, showDialog} from "@jupyterlab/apputils";
-import {findTaskCells, findAllTasks} from "../cell-toolbar/util";
+import {findTaskCells, findAllTasks, findTaskGradingCells} from "../cell-toolbar/util";
 
 export const JUPYTERLAB_DELETE_CELL_COMMAND_ID: string = 'notebook:delete-cell';
 
@@ -61,6 +61,17 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
       );
     };
 
+    const resetParents = (tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[]) => {
+      tasks.forEach(childTask => {
+        childTask.parent_id = undefined;
+        findTaskGradingCells(notebook, childTask.id).forEach(gCell => gCell.task = childTask);
+      });
+    };
+
+    const findChildTasks = (tasks: E2xGraderMetadata.IE2xGraderTaskMetadata[], parentTaskIds: string[]) => {
+      return tasks.filter(task => task.parent_id && parentTaskIds.includes(task.parent_id));
+    }
+
     if(selectedCells.some(cell => cell.task !== undefined)) {
       const deleteSelectedButton = Dialog.okButton({
         label: this._trans.__('Delete only the selected cell', 'Delete only the selected cells', selectedCells)
@@ -76,7 +87,7 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
 
       const allTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(notebook);
       const selectedTaskIds: Set<string> = new Set<string>(selectedCells.filter(cell => !!cell.task).map(cell => cell.task!.id));
-      const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = allTasks.filter(task => task.parent_id && selectedTaskIds.has(task.parent_id));
+      const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findChildTasks(allTasks, [...selectedTaskIds]);
 
       return showDialog({
         title: this._trans.__('Deleting Task Cells'),
@@ -104,10 +115,7 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
               })
             }
           } else if(children.length > 0) { // if the tasks have children, that should not be deleted, their parent_id need to be reset
-            children.forEach(childTask => {
-              childTask.parent_id = undefined;
-              findTaskCells(notebook, childTask.id) //todo remove parent_id of each cell and emit propertiesChange Signal
-            });
+            resetParents(children);
           }
 
           selectedTaskIds.forEach(taskId => {
@@ -117,6 +125,16 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
           return performDeletion();
 
         } else if(result.button === deleteSelectedButton){
+          //even if only the selected cells shall be deleted, it must be ensured that the parent-ids of the child tasks are removed, if the deletion includes a whole task
+          const purgedTaskIds: string[] = [...selectedTaskIds].filter( // filter the selected tasks for tasks that will be deleted entirely
+              taskId => findTaskCells(notebook, taskId) // find all cells that belong to a task
+                  .every(taskCell => selectedCells.find(selectedCell => selectedCell.id === taskCell.model.sharedModel.id) !== undefined) // include it, if all of its cells are selected
+          );
+          const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findChildTasks(allTasks, purgedTaskIds);
+          if(children.length > 0) { // if the tasks have children, that should not be deleted, their parent_id need to be reset
+            resetParents(children);
+          }
+
           return performDeletion();
         }
       });
