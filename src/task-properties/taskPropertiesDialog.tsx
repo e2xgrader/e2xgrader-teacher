@@ -176,6 +176,13 @@ class TaskPropertiesDialogBody extends ReactWidget {
     return (
       <div className={TASK_PROPERTIES_DIALOG_CLASS + ' e2x-controls'}>
         <div className={'form-group'}>
+          <label>{parentTaskInputLabel}</label>
+          <TaskLinkSelector initiallyLinkedTask={initialParentTask} onChange={e => this.setParentTask(e)} tasks={otherTasks}/>
+          <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
+            {this._isParentTaskTouched ? this._parentTaskErrorMessage : ''}
+          </span>
+        </div>
+        <div className={'form-group'}>
           <label>{taskNameInputLabel} *</label>
           <TaskNameInput
             initialName={this._task.name}
@@ -218,13 +225,6 @@ class TaskPropertiesDialogBody extends ReactWidget {
           />
           <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
             {this._isColorTouched ? this._colorErrorMessage : ''}
-          </span>
-        </div>
-        <div className={'form-group'}>
-          <label>{parentTaskInputLabel}</label>
-          <TaskLinkSelector initiallyLinkedTask={initialParentTask} onChange={e => this.setParentTask(e)} tasks={otherTasks}/>
-          <span className={INPUT_VALIDATION_ERROR_SPAN_CLASS}>
-            {this._isParentTaskTouched ? this._parentTaskErrorMessage : ''}
           </span>
         </div>
       </div>
