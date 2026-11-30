@@ -17,7 +17,7 @@ export class AddTaskDescriptionCommand
   };
 
   caption = (args: any): string => {
-    return this._trans.__('Add a task description that is linked to this cell');
+    return this._trans.__('Add a task description that is linked to this task');
   };
 
   isEnabled = (args: any): boolean => {
