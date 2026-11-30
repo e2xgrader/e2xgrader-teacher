@@ -76,7 +76,7 @@ export class DeleteCellCommand implements CommandRegistry.ICommandOptions {
 
       const allTasks: E2xGraderMetadata.IE2xGraderTaskMetadata[] = findAllTasks(notebook);
       const selectedTaskIds: Set<string> = new Set<string>(selectedCells.filter(cell => !!cell.task).map(cell => cell.task!.id));
-      const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = allTasks.filter(task => selectedTaskIds.has(task.parent_id));
+      const children: E2xGraderMetadata.IE2xGraderTaskMetadata[] = allTasks.filter(task => task.parent_id && selectedTaskIds.has(task.parent_id));
 
       return showDialog({
         title: this._trans.__('Deleting Task Cells'),
