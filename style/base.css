@@ -32,3 +32,14 @@
     display: none;
   }
 }
+
+.jp-Dialog-footerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+
+  .jp-Dialog-button.jp-mod-styled{
+    margin-right: unset !important;
+  }
+}
