@@ -17,7 +17,7 @@ test('should emit an activation console message', async ({ page }) => {
 
   expect(
     logs.filter(
-      s => s === 'JupyterLab extension @e2xgrader/teacher is activated!'
+      s => s === 'JupyterLab extension @e2xgrader/teacher:plugin is activated!'
     )
   ).toHaveLength(1);
 });
