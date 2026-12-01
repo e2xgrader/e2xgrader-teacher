@@ -1621,9 +1621,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@e2xgrader/core@file:../e2xgrader-core::locator=%40e2xgrader%2Fteacher%40workspace%3A.":
-  version: 0.1.0-a3
-  resolution: "@e2xgrader/core@file:../e2xgrader-core#../e2xgrader-core::hash=259a04&locator=%40e2xgrader%2Fteacher%40workspace%3A."
+"@e2xgrader/core@npm:^0.1.0-a4":
+  version: 0.1.0-a4
+  resolution: "@e2xgrader/core@npm:0.1.0-a4"
   dependencies:
     "@jupyter/ydoc": ^4.1.1
     "@jupyterlab/application": ^4.5.10
@@ -1640,7 +1640,7 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.9.0
-  checksum: 53cb4a4569ef59be2fa3c3ac8337da3c4c34ca0f8c1564e64234ae7c6a3fe5f085b4626b6693cceb4fc1a5d0119d3a6d245948b197f41276ae382ffd3c30d7b6
+  checksum: 4efde4bf99055189cd59ae9378fcab2ac8b89e56386106dd940e2b4f4c383bc7a4f04678dfb6ad0569a0ee9e44490899ca8c647b8a3496659da8af839547ae5e
   languageName: node
   linkType: hard
 
@@ -1648,7 +1648,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@e2xgrader/teacher@workspace:."
   dependencies:
-    "@e2xgrader/core": "file:../e2xgrader-core"
+    "@e2xgrader/core": ^0.1.0-a4
     "@jupyter/ydoc": ^4.1.1
     "@jupyterlab/application": ^4.5.11
     "@jupyterlab/builder": ^4.0.0
